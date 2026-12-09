@@ -24,7 +24,7 @@ export function WalletPage() {
         <Card className="p-6"><p className="text-sm text-muted">Total spending</p><p className="tabular mt-3 font-mono text-3xl">{formatIDR(w.total_spending ?? spending)}</p><p className="mt-2 text-[13px] text-faint">Purchases and usage</p></Card>
       </div>
       <Card className="mt-4 p-6">
-        <div className="flex items-center justify-between"><h2 className="text-base font-medium">Recent transactions</h2><Link to="/app/transactions" className="text-sm text-accent hover:underline">View all</Link></div>
+        <div className="flex items-center justify-between"><h2 className="text-base font-medium">Recent transactions</h2><Link to="/app/transactions" className="text-sm text-ink hover:underline">View all</Link></div>
         {txs.length === 0 ? <p className="mt-4 text-sm text-muted">No transactions yet.</p> : (
           <ul className="mt-4 divide-y divide-line">{txs.map((t) => (
             <li key={t.id} className="flex items-center justify-between gap-4 py-3 text-sm">

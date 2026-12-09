@@ -7,7 +7,7 @@ export function Button({ className, variant = "primary", size = "md", ...props }
       className={cn(
         "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors transition-transform duration-150 focus-visible:outline-none disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98]",
         size === "sm" ? "h-8 px-3 text-[13px]" : "h-10 px-4 text-sm",
-        variant === "primary" && "bg-accent text-white hover:bg-accentDark",
+        variant === "primary" && "bg-ink text-bg hover:bg-white",
         variant === "secondary" && "bg-elevated text-ink border border-line hover:bg-surface",
         variant === "ghost" && "text-muted hover:text-ink hover:bg-elevated",
         variant === "danger" && "bg-error/10 text-error border border-error/30 hover:bg-error/20",

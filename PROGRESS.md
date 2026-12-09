@@ -47,3 +47,10 @@ Completion: Backend + frontend built, full journey verified locally with mock/si
 ## Seed idempotency fix - 2026-12-09 22:04 WIB
 - Bug: second server start on an existing DB crashed with "db seed failed: UNIQUE constraint failed: users.email". Root cause: Seed used GORM FirstOrCreate with a struct that already had a random ID set, so GORM searched by that new primary key, found nothing, then tried INSERT and collided on unique email/name.
 - Fix: Seed now does explicit First by the unique field (email/name/model_identifier) and Creates only on ErrRecordNotFound, reusing existing provider IDs. Verified: 3 consecutive starts on the same nexora-dev.db, all healthz 200, no seed error.
+
+## Unslop color pass - 2026-12-09 22:15 WIB
+- Kei was right: the first "unslop" pass only removed gradient/glow strings but kept the master-prompt palette verbatim: violet #8B7CFF + cyan #55D6FF on navy #080B14. That IS the AI-slop palette.
+- Direction (unslop skill): product = containers + AI billing for devs/students; character = quiet, exact, industrial; world = server rack / terminal at night; moments = usage chart line + deploy log; signature = mono status line.
+- New tokens (graphite ramp from unslop tokens): bg #141415, surface #19191b, elevated #232325, ink #ededed, muted #a1a1a6, faint #85858b, hairline white 8%. Accent now amber #E8A33D (status-lamp amber), cyan #55D6FF deleted. Success #4cc38a, error #e5484d.
+- Accent now rare: logo mark, chart line, focus ring, selection, rare accent badge only. Primary buttons are off-white (#ededed, dark text) instead of violet. Icons are muted, not colored. Active tabs/steps use an off-white surface step, not a violet fill.
+- Verified: npm run build passes, built CSS contains new tokens and zero #8B7CFF/#55D6FF/#080B14.

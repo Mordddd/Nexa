@@ -126,7 +126,7 @@ export function MarketplacePage() {
   return (
     <div>
       <PageHeader title="Marketplace" body="AI services by category. Prices are charged to your wallet." />
-      <div className="mb-6 flex flex-wrap gap-2">{cats.map((c) => <button key={c} onClick={() => setCat(c)} className={c === cat ? "rounded-lg bg-accent px-3 py-1.5 text-[13px] font-medium text-white" : "rounded-lg border border-line bg-surface px-3 py-1.5 text-[13px] text-muted hover:text-ink"}>{c}</button>)}</div>
+      <div className="mb-6 flex flex-wrap gap-2">{cats.map((c) => <button key={c} onClick={() => setCat(c)} className={c === cat ? "rounded-lg bg-ink px-3 py-1.5 text-[13px] font-medium text-bg" : "rounded-lg border border-line bg-surface px-3 py-1.5 text-[13px] text-muted hover:text-ink"}>{c}</button>)}</div>
       {shown.length === 0 ? <EmptyState icon={<Bot size={20} strokeWidth={1.5} />} title="No products in this category" body="Try another category, or ask an admin to publish a product." /> : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {shown.map((p) => (

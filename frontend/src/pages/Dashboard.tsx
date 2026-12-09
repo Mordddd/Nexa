@@ -63,7 +63,7 @@ export function DashboardPage() {
     <div>
       <PageHeader title="Dashboard" body="Your wallet, containers, and AI usage in one place." action={<Link to="/app/topup"><Button><ArrowUpCircle size={16} strokeWidth={1.5} />Top up</Button></Link>} />
       {isNew && (
-        <Card className="mb-6 border-accent/30 p-6">
+        <Card className="mb-6 p-6">
           <h2 className="text-base font-medium">Welcome to Nexora</h2>
           <p className="mt-1.5 text-sm leading-6 text-muted">Your account is ready. Top up your wallet to deploy your first container or try the AI playground.</p>
           <div className="mt-4 flex flex-wrap gap-3"><Link to="/app/topup"><Button size="sm">Top up wallet</Button></Link><Link to="/app/deploy"><Button size="sm" variant="secondary">Deploy a container</Button></Link><Link to="/app/playground"><Button size="sm" variant="secondary">Open AI Playground</Button></Link></div>
@@ -90,12 +90,12 @@ export function DashboardPage() {
               <li key={c.id} className="flex items-center justify-between gap-3 text-sm"><span className="flex min-w-0 items-center gap-2"><Boxes size={16} strokeWidth={1.5} className="shrink-0 text-muted" /><span className="truncate font-mono text-[13px]">{c.name}</span></span><Badge tone={statusTone(c.status)}>{c.status}</Badge></li>
             ))}</ul>
           )}
-          <Link to="/app/containers" className="mt-6 inline-block text-sm text-accent hover:underline">View all containers</Link>
+          <Link to="/app/containers" className="mt-6 inline-block text-sm text-ink hover:underline">View all containers</Link>
         </Card>
       </div>
 
       <Card className="mt-4 p-6">
-        <div className="flex items-center justify-between"><h2 className="text-base font-medium">Recent transactions</h2><Link to="/app/transactions" className="text-sm text-accent hover:underline">View all</Link></div>
+        <div className="flex items-center justify-between"><h2 className="text-base font-medium">Recent transactions</h2><Link to="/app/transactions" className="text-sm text-ink hover:underline">View all</Link></div>
         {txs.length === 0 ? (
           <p className="mt-4 text-sm text-muted">No transactions yet. Top ups and purchases will appear here.</p>
         ) : (

@@ -86,7 +86,7 @@ export function AppShell() {
         {nav}
         <div className="border-t border-line p-3">
           <div className="flex items-center gap-2.5 px-1.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-elevated font-mono text-xs text-accent">{(user?.name || "N").slice(0, 1).toUpperCase()}</span>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-elevated font-mono text-xs text-ink">{(user?.name || "N").slice(0, 1).toUpperCase()}</span>
             {!collapsed && <div className="min-w-0 flex-1"><p className="truncate text-sm text-ink">{user?.name}</p><p className="truncate text-xs text-faint">{user?.email}</p></div>}
             {!collapsed && <button onClick={logout} aria-label="Log out" className="text-muted hover:text-ink"><LogOut size={16} strokeWidth={1.5} /></button>}
           </div>
@@ -110,7 +110,7 @@ export function AppShell() {
           <button className="md:hidden" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu size={18} strokeWidth={1.5} /></button>
           <span className="font-mono text-xs text-faint">nexora.cloud</span>
           <div className="ml-auto flex items-center gap-2">
-            <Link to="/app/topup" className="hidden h-8 items-center rounded-lg bg-accent px-3 text-[13px] font-medium text-white sm:inline-flex">Top up</Link>
+            <Link to="/app/topup" className="hidden h-8 items-center rounded-lg bg-ink px-3 text-[13px] font-medium text-bg sm:inline-flex">Top up</Link>
             <button onClick={logout} className="inline-flex h-8 items-center gap-2 rounded-lg border border-line px-3 text-[13px] text-muted hover:text-ink"><LogOut size={14} strokeWidth={1.5} />Log out</button>
           </div>
         </header>

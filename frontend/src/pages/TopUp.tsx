@@ -70,7 +70,7 @@ export function TopUpPage() {
           <Label>Amount</Label>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {AMOUNTS.map((a) => (
-              <button key={a} onClick={() => { setAmount(a); setCustom(""); }} className={cn("h-12 rounded-lg border font-mono text-sm transition-colors", amount === a ? "border-accent/50 bg-accent/10 text-ink" : "border-line bg-elevated text-muted hover:text-ink")}>{formatIDR(a)}</button>
+              <button key={a} onClick={() => { setAmount(a); setCustom(""); }} className={cn("h-12 rounded-lg border font-mono text-sm transition-colors", amount === a ? "border-ink bg-elevated text-ink" : "border-line bg-elevated text-muted hover:text-ink")}>{formatIDR(a)}</button>
             ))}
           </div>
           <div className="mt-4"><Label htmlFor="custom">Custom amount (IDR)</Label><Input id="custom" type="number" min={10000} placeholder="e.g. 75000" value={custom} onChange={(e) => { setCustom(e.target.value); setAmount(null); }} /></div>
@@ -83,7 +83,7 @@ export function TopUpPage() {
           <Card className="p-6">
             <h2 className="text-base font-medium">Complete payment</h2>
             <p className="mt-1.5 text-sm text-muted">Provider: <span className="font-mono text-[13px] text-ink">{payment.provider || "—"}</span> · Status: <span className="font-mono text-[13px] text-ink">{paymentQ.data?.status || payment.status}</span></p>
-            {payment.payment_link_url && <a href={payment.payment_link_url} target="_blank" rel="noreferrer" className="mt-4 inline-block text-sm text-accent hover:underline">Open payment link</a>}
+            {payment.payment_link_url && <a href={payment.payment_link_url} target="_blank" rel="noreferrer" className="mt-4 inline-block text-sm text-ink hover:underline">Open payment link</a>}
             {payment.payment_code && (
               <div className="mt-4 flex items-start gap-4 rounded-lg border border-line bg-bg p-4">
                 <QrCode size={20} strokeWidth={1.5} className="mt-0.5 shrink-0 text-muted" />

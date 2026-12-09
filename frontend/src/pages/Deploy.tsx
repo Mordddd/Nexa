@@ -53,7 +53,7 @@ export function DeployPage() {
       <PageHeader title="Deploy a container" body="Five steps: type, configuration, review, cost, deploy." />
       <div className="mb-8 flex flex-wrap gap-2">
         {STEPS.map((s, i) => (
-          <span key={s} className={cn("rounded-md border px-3 py-1.5 font-mono text-xs", i === step ? "border-accent/40 bg-accent/10 text-accent" : i < step ? "border-line bg-elevated text-muted" : "border-line bg-surface text-faint")}>{i + 1}. {s}</span>
+          <span key={s} className={cn("rounded-md border px-3 py-1.5 font-mono text-xs", i === step ? "border-ink bg-elevated text-ink" : i < step ? "border-line bg-elevated text-muted" : "border-line bg-surface text-faint")}>{i + 1}. {s}</span>
         ))}
       </div>
 
@@ -61,10 +61,10 @@ export function DeployPage() {
         <Card className="p-6">
           <h2 className="text-base font-medium">Choose a deployment type</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <button onClick={() => { setKind("template"); setStep(1); }} className={cn("rounded-lg border p-6 text-left transition-colors", kind === "template" ? "border-accent/50 bg-elevated" : "border-line bg-surface hover:bg-elevated")}>
+            <button onClick={() => { setKind("template"); setStep(1); }} className={cn("rounded-lg border p-6 text-left transition-colors", kind === "template" ? "border-ink bg-elevated" : "border-line bg-surface hover:bg-elevated")}>
               <h3 className="font-medium">Predefined template</h3><p className="mt-1.5 text-sm leading-6 text-muted">Nginx, Node.js, Python, PostgreSQL, Redis, or a static web server, with approved images and limits.</p>
             </button>
-            <button onClick={() => { setKind("image"); setStep(1); }} className={cn("rounded-lg border p-6 text-left transition-colors", kind === "image" ? "border-accent/50 bg-elevated" : "border-line bg-surface hover:bg-elevated")}>
+            <button onClick={() => { setKind("image"); setStep(1); }} className={cn("rounded-lg border p-6 text-left transition-colors", kind === "image" ? "border-ink bg-elevated" : "border-line bg-surface hover:bg-elevated")}>
               <h3 className="font-medium">Public Docker image</h3><p className="mt-1.5 text-sm leading-6 text-muted">Any public image from a registry. Images are validated; privileged containers are not allowed.</p>
             </button>
           </div>

@@ -28,8 +28,8 @@ function DashboardPreview() {
           <div className="flex items-center justify-between"><p className="text-sm text-ink">Spending, last 14 days</p><p className="font-mono text-xs text-muted">Rp86.400 total</p></div>
           <svg viewBox="0 0 560 140" className="mt-4 w-full" role="img" aria-label="Spending chart preview">
             <g stroke="rgba(245,247,255,0.08)"><line x1="0" y1="35" x2="560" y2="35" /><line x1="0" y1="70" x2="560" y2="70" /><line x1="0" y1="105" x2="560" y2="105" /></g>
-            <polyline points="0,110 70,96 140,102 210,78 280,84 350,58 420,66 490,40 560,30" fill="none" stroke="#8B7CFF" strokeWidth="2" />
-            <circle cx="560" cy="30" r="3.5" fill="#8B7CFF" />
+            <polyline points="0,110 70,96 140,102 210,78 280,84 350,58 420,66 490,40 560,30" fill="none" stroke="#E8A33D" strokeWidth="2" />
+            <circle cx="560" cy="30" r="3.5" fill="#E8A33D" />
           </svg>
           <div className="mt-2 flex justify-between font-mono text-[11px] text-faint"><span>1 Dec</span><span>7 Dec</span><span>14 Dec</span></div>
         </div>
@@ -74,7 +74,7 @@ export function Landing() {
         <section className="mx-auto max-w-6xl px-4 pb-16 pt-24 md:px-8 md:pt-32">
           <motion.div {...fade}>
             <h1 className="max-w-3xl text-4xl font-medium leading-[1.05] tracking-[-0.02em] md:text-6xl">Deploy anything. Build everything.</h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-muted">Your cloud infrastructure and AI ecosystem, unified in one powerful platform.</p>
+            <p className="mt-6 max-w-xl text-lg leading-8 text-muted">Containers and AI models, paid from one wallet in rupiah.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/register"><Button className="h-12 px-5">Get started <ArrowRight size={16} strokeWidth={1.5} /></Button></Link>
               <Link to="/app"><Button variant="secondary" className="h-12 px-5">Explore platform</Button></Link>
@@ -94,7 +94,7 @@ export function Landing() {
               {[{ i: Boxes, t: "Containers, without the ops work", d: "Pick a template or a public image, set limits, deploy. Start, stop, restart, and read logs from the dashboard." },
                 { i: Bot, t: "AI models as a service", d: "Chat, coding, image, embedding, and speech models in one marketplace, billed by tokens from the same wallet." },
                 { i: Wallet, t: "A wallet that is a ledger", d: "Every top up, purchase, and usage charge is an immutable ledger entry. Balances are never edited by hand." }].map((f) => (
-                <Reveal key={f.t}><div className="rounded-lg border border-line bg-surface p-6"><f.i size={18} strokeWidth={1.5} className="text-accent" /><h3 className="mt-4 text-base font-medium">{f.t}</h3><p className="mt-2 text-sm leading-6 text-muted">{f.d}</p></div></Reveal>
+                <Reveal key={f.t}><div className="rounded-lg border border-line bg-surface p-6"><f.i size={18} strokeWidth={1.5} className="text-muted" /><h3 className="mt-4 text-base font-medium">{f.t}</h3><p className="mt-2 text-sm leading-6 text-muted">{f.d}</p></div></Reveal>
               ))}
             </div>
           </div>
@@ -119,7 +119,7 @@ export function Landing() {
                 {[{ i: Shield, t: "Limits by default", d: "CPU, memory, and PID limits on every container. No privileged containers, no host mounts." },
                   { i: Gauge, t: "Usage you can check", d: "CPU and memory per container, recorded over time, with logs a poll away." },
                   { i: Terminal, t: "Templates, not YAML", d: "Nginx, Node.js, Python, PostgreSQL, Redis, and static sites, ready to deploy." }].map((f) => (
-                  <Reveal key={f.t}><div className="flex gap-4 rounded-lg border border-line bg-surface p-6"><f.i size={18} strokeWidth={1.5} className="mt-0.5 shrink-0 text-accent" /><div><h3 className="text-base font-medium">{f.t}</h3><p className="mt-1 text-sm leading-6 text-muted">{f.d}</p></div></div></Reveal>
+                  <Reveal key={f.t}><div className="flex gap-4 rounded-lg border border-line bg-surface p-6"><f.i size={18} strokeWidth={1.5} className="mt-0.5 shrink-0 text-muted" /><div><h3 className="text-base font-medium">{f.t}</h3><p className="mt-1 text-sm leading-6 text-muted">{f.d}</p></div></div></Reveal>
                 ))}
               </div>
             </div>
@@ -132,7 +132,7 @@ export function Landing() {
             <p className="mt-4 max-w-2xl text-muted">Browse models by category, try them in the playground, and buy only what you use.</p></Reveal>
             <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[{ n: "Nexora Chat", c: "Chat Models", p: "Rp150 / 1K tokens" }, { n: "Nexora Code", c: "Coding Assistants", p: "Rp220 / 1K tokens" }, { n: "Nexora Vision", c: "Image Generation", p: "Rp1.200 / image" }, { n: "Nexora Embed", c: "Embeddings", p: "Rp40 / 1K tokens" }].map((m) => (
-                <Reveal key={m.n}><div className="rounded-lg border border-line bg-surface p-6"><Bot size={18} strokeWidth={1.5} className="text-accent" /><h3 className="mt-4 text-base font-medium">{m.n}</h3><p className="mt-1 text-sm text-muted">{m.c}</p><p className="tabular mt-4 font-mono text-[13px] text-ink">{m.p}</p></div></Reveal>
+                <Reveal key={m.n}><div className="rounded-lg border border-line bg-surface p-6"><Bot size={18} strokeWidth={1.5} className="text-muted" /><h3 className="mt-4 text-base font-medium">{m.n}</h3><p className="mt-1 text-sm text-muted">{m.c}</p><p className="tabular mt-4 font-mono text-[13px] text-ink">{m.p}</p></div></Reveal>
               ))}
             </div>
           </div>

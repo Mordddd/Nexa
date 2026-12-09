@@ -13,7 +13,7 @@ export function ProfilePage() {
     <div>
       <PageHeader title="Profile" body="Your account details." />
       <Card className="max-w-xl p-6">
-        <div className="flex items-center gap-4"><span className="flex h-12 w-12 items-center justify-center rounded-full bg-elevated font-mono text-lg text-accent">{(user?.name || "N").slice(0, 1).toUpperCase()}</span><div><p className="text-base font-medium">{user?.name}</p><p className="text-sm text-muted">{user?.email}</p></div></div>
+        <div className="flex items-center gap-4"><span className="flex h-12 w-12 items-center justify-center rounded-full bg-elevated font-mono text-lg text-ink">{(user?.name || "N").slice(0, 1).toUpperCase()}</span><div><p className="text-base font-medium">{user?.name}</p><p className="text-sm text-muted">{user?.email}</p></div></div>
         <dl className="mt-6 space-y-3 font-mono text-sm">
           <div className="flex justify-between"><dt className="text-muted">Role</dt><dd>{user?.role}</dd></div>
           <div className="flex justify-between"><dt className="text-muted">Email verified</dt><dd>{user?.email_verified_at ? formatDateTime(user.email_verified_at) : "Not verified"}</dd></div>
@@ -33,7 +33,7 @@ export function SettingsPage() {
         {[{ l: "Email notifications", d: "Top ups, deployments, and billing events.", v: emailNotifs, s: setEmailNotifs }, { l: "Low balance alerts", d: "Notify me when my wallet drops below Rp10.000.", v: lowBalance, s: setLowBalance }].map((r) => (
           <div key={r.l} className="flex items-center justify-between gap-4 border-b border-line pb-4 last:border-0 last:pb-0">
             <div><p className="text-sm font-medium">{r.l}</p><p className="mt-0.5 text-[13px] text-muted">{r.d}</p></div>
-            <button role="switch" aria-checked={r.v} aria-label={r.l} onClick={() => r.s(!r.v)} className={r.v ? "h-6 w-11 rounded-full bg-accent p-0.5" : "h-6 w-11 rounded-full bg-elevated p-0.5"}><span className={r.v ? "ml-auto block h-5 w-5 rounded-full bg-white" : "block h-5 w-5 rounded-full bg-faint"} /></button>
+            <button role="switch" aria-checked={r.v} aria-label={r.l} onClick={() => r.s(!r.v)} className={r.v ? "h-6 w-11 rounded-full bg-ink p-0.5" : "h-6 w-11 rounded-full bg-elevated p-0.5"}><span className={r.v ? "ml-auto block h-5 w-5 rounded-full bg-bg" : "block h-5 w-5 rounded-full bg-faint"} /></button>
           </div>
         ))}
       </Card>

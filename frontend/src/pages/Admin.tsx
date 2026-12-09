@@ -42,7 +42,7 @@ export function AdminPage() {
   return (
     <div>
       <PageHeader title="Admin" body="Platform administration. Admin actions are recorded in the audit log." />
-      <div className="mb-6 flex flex-wrap gap-2">{tabs.map((t) => <button key={t.k} onClick={() => setTab(t.k)} className={tab === t.k ? "rounded-lg bg-accent px-3 py-1.5 text-[13px] font-medium text-white" : "rounded-lg border border-line bg-surface px-3 py-1.5 text-[13px] text-muted hover:text-ink"}>{t.l}</button>)}</div>
+      <div className="mb-6 flex flex-wrap gap-2">{tabs.map((t) => <button key={t.k} onClick={() => setTab(t.k)} className={tab === t.k ? "rounded-lg bg-ink px-3 py-1.5 text-[13px] font-medium text-bg" : "rounded-lg border border-line bg-surface px-3 py-1.5 text-[13px] text-muted hover:text-ink"}>{t.l}</button>)}</div>
 
       {tab === "users" && (
         <Card className="p-6">
