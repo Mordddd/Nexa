@@ -41,15 +41,26 @@ func JSONLogger() gin.HandlerFunc {
 func CORS(origins string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		origin := c.GetHeader("Origin")
-		allow := "*"
-		if origins != "*" && origin != "" {
+		// The frontend always sends credentials: "include", and browsers
+		// reject Access-Control-Allow-Origin: "*" when credentials are
+		// included. So echo the request Origin back instead of "*".
+		// With CORS_ORIGINS="*" (dev default) any localhost/dev origin is
+		// echoed; with an explicit list, only listed origins are echoed.
+		allow := ""
+		if origins == "*" {
+			allow = origin
+		} else if origin != "" {
 			for _, o := range strings.Split(origins, ",") {
 				if strings.TrimSpace(o) == origin {
 					allow = origin
+					break
 				}
 			}
 		}
-		c.Header("Access-Control-Allow-Origin", allow)
+		if allow != "" {
+			c.Header("Access-Control-Allow-Origin", allow)
+			c.Header("Vary", "Origin")
+		}
 		c.Header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 		c.Header("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Request-ID")
 		c.Header("Access-Control-Allow-Credentials", "true")

@@ -39,3 +39,7 @@ Completion: Backend + frontend built, full journey verified locally with mock/si
 - 84 files (hero.png omitted - binary, connector only pushes UTF-8 text; file is unused by the frontend)
 - Provider created a separate Initial commit df941af21 before the snapshot commit, as expected for empty-repo init
 - Verified via list_commits + get_file_contents README.md on remote
+
+## CORS fix - 2026-12-09 22:00 WIB
+- Bug: frontend sends credentials:include on every fetch, backend returned Access-Control-Allow-Origin: * with Allow-Credentials: true. Browsers reject that combination, so POSTs never reached the backend (only OPTIONS 204 in logs) and fetch threw "Failed to fetch".
+- Fix: CORS middleware now echoes the request Origin instead of "*", with Vary: Origin. Verified with browser-style preflight: Allow-Origin http://localhost:5173, Allow-Credentials true, POST register works.
