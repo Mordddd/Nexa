@@ -1,0 +1,413 @@
+openapi: 3.1.0
+info:
+  title: Nexora Cloud API
+  version: 0.1.0
+  description: |
+    Nexora Cloud MVP API. All responses use the {data, error} envelope
+    (lists add a `meta` object with page/limit/total). Money is integer IDR.
+    Auth: Bearer JWT access token (15m); refresh tokens rotate.
+    Payments default to the mock provider when SUMOPOD_API_KEY is empty;
+    with a key, the Sumopod Managed Payment Sandbox is used
+    (POST https://api-pay-sandbox.sumopod.com/api/v1/payments, X-Api-Key, QRIS).
+servers:
+  - url: http://localhost:8080
+    description: Local dev
+  - url: https://api.nexora.example
+    description: Production (placeholder)
+tags:
+  - name: Auth
+  - name: Wallet
+  - name: Payments
+  - name: Containers
+  - name: AI
+  - name: Marketplace
+  - name: Admin
+  - name: Notifications
+paths:
+  /healthz:
+    get:
+      summary: Health check
+      responses:
+        '200': { description: OK }
+  /api/v1/auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a new account (creates wallet)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, password_confirmation]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                password_confirmation: { type: string }
+      responses:
+        '201': { description: Created, returns user + access_token + refresh_token }
+        '400': { description: Validation error }
+        '409': { description: Duplicate email }
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login (rate-limited 10/min/IP)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { description: OK, returns user + tokens }
+        '401': { description: Invalid credentials }
+  /api/v1/auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Rotate refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refresh_token: { type: string }
+      responses:
+        '200': { description: New access + refresh tokens }
+        '401': { description: Invalid/expired/revoked refresh token }
+  /api/v1/auth/logout:
+    post:
+      tags: [Auth]
+      responses:
+        '200': { description: Logged out, refresh token revoked }
+  /api/v1/auth/forgot-password:
+    post:
+      tags: [Auth]
+      responses:
+        '200': { description: Reset requested (token via console mailer in dev) }
+  /api/v1/auth/reset-password:
+    post:
+      tags: [Auth]
+      responses:
+        '200': { description: Password reset }
+  /api/v1/auth/verify-email:
+    post:
+      tags: [Auth]
+      responses:
+        '200': { description: Email verified }
+  /api/v1/auth/me:
+    get:
+      tags: [Auth]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Current user }
+  /api/v1/wallet:
+    get:
+      tags: [Wallet]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Wallet with balance, total_topups, total_spending }
+  /api/v1/wallet/transactions:
+    get:
+      tags: [Wallet]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        '200': { description: Ledger transactions, paginated }
+  /api/v1/wallet/topups:
+    post:
+      tags: [Wallet]
+      security: [{ bearerAuth: [] }]
+      summary: Create a top-up (PENDING transaction + payment session)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount_idr]
+              properties:
+                amount_idr: { type: integer, minimum: 10000, maximum: 10000000 }
+      responses:
+        '201': { description: Transaction + checkout_url/payment_code }
+  /api/v1/payments/create:
+    post:
+      tags: [Payments]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [transaction_id]
+              properties:
+                transaction_id: { type: string }
+      responses:
+        '201': { description: Payment session created }
+  /api/v1/payments/{id}:
+    get:
+      tags: [Payments]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Payment session + transaction }
+  /api/v1/payments/webhooks/{provider}:
+    post:
+      tags: [Payments]
+      summary: Provider webhook (Sumopod verified by Svix signature or X-Webhook-Token; deduped by event_id)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                event_id: { type: string }
+                type: { type: string, enum: [payment.completed, payment.failed, payment.expired] }
+                payment_id: { type: string }
+                order_id: { type: string }
+                amount: { type: integer }
+                fee: { type: integer }
+                net_amount: { type: integer }
+                status: { type: string }
+                paid_at: { type: string }
+      responses:
+        '200': { description: Webhook processed (or duplicate ignored) }
+  /api/v1/payments/mock/confirm:
+    post:
+      tags: [Payments]
+      summary: Dev-only mock payment confirmation (disabled in production)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Wallet credited exactly once }
+  /api/v1/containers/templates:
+    get:
+      tags: [Containers]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: nginx, node, python, postgres, redis, static }
+  /api/v1/containers:
+    get:
+      tags: [Containers]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Own containers, paginated }
+    post:
+      tags: [Containers]
+      security: [{ bearerAuth: [] }]
+      summary: Deploy a container (template or image)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                template: { type: string, enum: [nginx, node, python, postgres, redis, static] }
+                image: { type: string }
+                image_tag: { type: string }
+                cpu_limit: { type: number }
+                memory_limit: { type: integer }
+                port: { type: string }
+                env: { type: object, additionalProperties: { type: string } }
+      responses:
+        '201': { description: Container Running (or Failed with error) }
+  /api/v1/containers/{id}:
+    get:
+      tags: [Containers]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Container detail }
+    delete:
+      tags: [Containers]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Container deleted }
+  /api/v1/containers/{id}/start:
+    post:
+      tags: [Containers]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Container Running }
+  /api/v1/containers/{id}/stop:
+    post:
+      tags: [Containers]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Container Stopped }
+  /api/v1/containers/{id}/restart:
+    post:
+      tags: [Containers]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Container Running }
+  /api/v1/containers/{id}/logs:
+    get:
+      tags: [Containers]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Log lines }
+  /api/v1/containers/{id}/usage:
+    get:
+      tags: [Containers]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: CPU/memory usage, uptime, port }
+  /api/v1/ai/models:
+    get:
+      tags: [AI]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Seeded models with pricing and availability }
+  /api/v1/ai/chat:
+    post:
+      tags: [AI]
+      security: [{ bearerAuth: [] }]
+      summary: Chat with reserve-then-reconcile billing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [model_id, messages]
+              properties:
+                model_id: { type: string }
+                messages:
+                  type: array
+                  items:
+                    type: object
+                    required: [role, content]
+                    properties:
+                      role: { type: string }
+                      content: { type: string }
+                conversation_id: { type: string }
+      responses:
+        '200': { description: content, tokens, cost_idr, reserved/refunded, wallet_balance }
+        '402': { description: Insufficient balance }
+  /api/v1/ai/conversations:
+    get:
+      tags: [AI]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Conversations, paginated }
+  /api/v1/ai/usage:
+    get:
+      tags: [AI]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: AI usage rows + total_cost_idr }
+  /api/v1/ai/api-keys:
+    get:
+      tags: [AI]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: API keys (prefix only, never full) }
+    post:
+      tags: [AI]
+      security: [{ bearerAuth: [] }]
+      summary: Create an API key (full key shown only at creation, only hash stored)
+      responses:
+        '201': { description: api_key (save it now) }
+  /api/v1/ai/api-keys/{id}:
+    delete:
+      tags: [AI]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Key revoked }
+  /api/v1/marketplace/products:
+    get:
+      tags: [Marketplace]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Enabled products, paginated }
+  /api/v1/marketplace/products/{id}:
+    get:
+      tags: [Marketplace]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Product detail }
+  /api/v1/marketplace/purchase:
+    post:
+      tags: [Marketplace]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Purchase completed, subscription if applicable }
+        '402': { description: Insufficient balance }
+  /api/v1/marketplace/subscriptions:
+    get:
+      tags: [Marketplace]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Own subscriptions }
+  /api/v1/notifications:
+    get:
+      tags: [Notifications]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Notifications, paginated }
+  /api/v1/notifications/{id}/read:
+    post:
+      tags: [Notifications]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Marked as read }
+  /api/v1/admin/users:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Users (ADMIN only) }
+        '403': { description: Admin role required }
+  /api/v1/admin/transactions:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: All transactions }
+  /api/v1/admin/containers:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: All containers }
+  /api/v1/admin/analytics:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Totals computed from DB }
+  /api/v1/admin/marketplace/products:
+    post:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Product created }
+  /api/v1/admin/marketplace/products/{id}:
+    patch:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Product updated }
+  /api/v1/admin/users/{id}/status:
+    patch:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: User suspended / reactivated }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

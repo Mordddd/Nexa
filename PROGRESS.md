@@ -1,0 +1,35 @@
+# NEXORA CLOUD - Progress Report
+
+## Progress Report
+Date: 2026-12-09 21:28 WIB
+Phase: Phase 1-5 (MVP built, main-agent verified)
+Completion: Backend + frontend built, full journey verified locally with mock/simulated providers
+
+### Completed
+- Frontend: React 19 + TS + Vite, build pass 0 TS errors, preview 200, unslop audit zero hits
+- Backend: Go 1.25, Gin+GORM, `go vet` pass, `go test ./...` pass (6/6 auth tests), build pass
+- Main-agent live verification 21:28 WIB (SQLite fallback, PORT 8080):
+  - Register > login > wallet 0
+  - Top-up Rp50.000 mock, fee Rp650, duplicate confirm ignored, balance exactly Rp50.000
+  - Deploy web-verify nginx template > Running (simulated), logs + usage returned
+  - AI chat: 7 in / 53 out tokens, cost Rp16, reserved Rp46, refunded Rp30, balance Rp49.984
+  - Marketplace 5 products, 9 AI models, admin analytics total_users 2, normal user admin 403
+  - Frontend preview landing 200, title "Nexora Cloud — Deploy anything. Build everything."
+- Root docs: README.md, ARCHITECTURE.md, BLOCKERS.md, docker-compose.yml, .env.example, IMPLEMENTATION_PLAN.md
+
+### In Progress
+- None open in this MVP round. Remaining polish: Vite chunk code-splitting, admin suspend endpoint, Postgres/Docker live test on deploy host.
+
+### Blockers
+- No Sumopod sandbox API key yet - live sandbox not exercised, mock is default
+- No real AI key - mock AI only
+- No Docker/Postgres/Redis in this VM - simulated containers, SQLite, in-memory cache; Postgres/Docker paths compile but not live-tested here
+
+### Next Steps
+- Kei: supply Sumopod sandbox API key via secure flow, then switch provider and re-run top-up against live sandbox
+- Optional: set OPENAI_API_KEY for real AI chat, run `docker compose up` on a host with Docker to test real containers + Postgres
+
+### Evidence
+- Backend: workspace/nexora-cloud/backend, go.mod, openapi.yaml, migrations/0001_init.sql
+- Frontend: workspace/nexora-cloud/frontend/dist
+- Verification log: /tmp/nexora-verify/journey.log (server stopped after verification)
