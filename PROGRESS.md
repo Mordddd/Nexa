@@ -43,3 +43,7 @@ Completion: Backend + frontend built, full journey verified locally with mock/si
 ## CORS fix - 2026-12-09 22:00 WIB
 - Bug: frontend sends credentials:include on every fetch, backend returned Access-Control-Allow-Origin: * with Allow-Credentials: true. Browsers reject that combination, so POSTs never reached the backend (only OPTIONS 204 in logs) and fetch threw "Failed to fetch".
 - Fix: CORS middleware now echoes the request Origin instead of "*", with Vary: Origin. Verified with browser-style preflight: Allow-Origin http://localhost:5173, Allow-Credentials true, POST register works.
+
+## Seed idempotency fix - 2026-12-09 22:04 WIB
+- Bug: second server start on an existing DB crashed with "db seed failed: UNIQUE constraint failed: users.email". Root cause: Seed used GORM FirstOrCreate with a struct that already had a random ID set, so GORM searched by that new primary key, found nothing, then tried INSERT and collided on unique email/name.
+- Fix: Seed now does explicit First by the unique field (email/name/model_identifier) and Creates only on ErrRecordNotFound, reusing existing provider IDs. Verified: 3 consecutive starts on the same nexora-dev.db, all healthz 200, no seed error.

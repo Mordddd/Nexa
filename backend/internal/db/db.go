@@ -1,6 +1,7 @@
 package db
 
 import (
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -87,28 +88,66 @@ func Migrate(d *gorm.DB, cfg *config.Config) error {
 }
 
 // Seed creates the admin user, AI providers/models and marketplace products
-// idempotently (FirstOrCreate). All dashboard numbers are computed from
+// idempotently. All dashboard numbers are computed from
 // these DB rows, never hardcoded fake metrics.
+//
+// NOTE: do NOT use GORM FirstOrCreate here with a struct that already has
+// a random ID set: GORM searches by that primary key, finds nothing, then
+// tries to INSERT and collides on the unique email/name (this crashed the
+// second server start on an existing DB with "UNIQUE constraint failed:
+// users.email"). Every seed below does an explicit First by the unique
+// field and only Creates when ErrRecordNotFound.
 func Seed(d *gorm.DB, cfg *config.Config) error {
-	// Admin
-	pw, err := util.HashPassword(cfg.AdminPassword)
+	// Admin: find by email, create only if missing.
+	var admin models.User
+	if err := d.Where("email = ?", cfg.AdminEmail).First(&admin).Error; err != nil {
+		if !errors.Is(err, gorm.ErrRecordNotFound) {
+			return err
+		}
+		pw, err := util.HashPassword(cfg.AdminPassword)
+		if err != nil {
+			return err
+		}
+		now := timeNow()
+		admin = models.User{ID: util.NewID(), Name: "Nexora Admin", Email: cfg.AdminEmail, PasswordHash: pw, Role: "ADMIN", Status: "ACTIVE", EmailVerifiedAt: &now}
+		if err := d.Create(&admin).Error; err != nil {
+			return err
+		}
+	}
+	// Ensure admin wallet exists
+	var adminWallet models.Wallet
+	if err := d.Where("user_id = ?", admin.ID).First(&adminWallet).Error; err != nil {
+		if !errors.Is(err, gorm.ErrRecordNotFound) {
+			return err
+		}
+		if err := d.Create(&models.Wallet{ID: util.NewID(), UserID: admin.ID, Currency: "IDR", Balance: 0}).Error; err != nil {
+			return err
+		}
+	}
+
+	// AI providers: find by name, create only if missing, and reuse the
+	// existing ID so models keep pointing at the same provider row.
+	findOrCreateProvider := func(name, ptype string) (models.AIProvider, error) {
+		var p models.AIProvider
+		if err := d.Where("name = ?", name).First(&p).Error; err != nil {
+			if !errors.Is(err, gorm.ErrRecordNotFound) {
+				return p, err
+			}
+			p = models.AIProvider{ID: util.NewID(), Name: name, ProviderType: ptype, Status: "ACTIVE"}
+			if err := d.Create(&p).Error; err != nil {
+				return p, err
+			}
+		}
+		return p, nil
+	}
+	mockProv, err := findOrCreateProvider("Nexora Mock AI", "mock")
 	if err != nil {
 		return err
 	}
-	admin := models.User{ID: util.NewID(), Name: "Nexora Admin", Email: cfg.AdminEmail, PasswordHash: pw, Role: "ADMIN", Status: "ACTIVE"}
-	now := timeNow()
-	admin.EmailVerifiedAt = &now
-	if err := d.Where("email = ?", cfg.AdminEmail).FirstOrCreate(&admin).Error; err != nil {
+	openAIProv, err := findOrCreateProvider("OpenAI-compatible", "openai_compatible")
+	if err != nil {
 		return err
 	}
-	// Ensure admin wallet exists
-	_ = d.Where("user_id = ?", admin.ID).FirstOrCreate(&models.Wallet{ID: util.NewID(), UserID: admin.ID, Currency: "IDR", Balance: 0}).Error
-
-	// AI providers
-	mockProv := models.AIProvider{ID: util.NewID(), Name: "Nexora Mock AI", ProviderType: "mock", Status: "ACTIVE"}
-	_ = d.Where("name = ?", "Nexora Mock AI").FirstOrCreate(&mockProv).Error
-	openAIProv := models.AIProvider{ID: util.NewID(), Name: "OpenAI-compatible", ProviderType: "openai_compatible", Status: "ACTIVE"}
-	_ = d.Where("name = ?", "OpenAI-compatible").FirstOrCreate(&openAIProv).Error
 
 	type modelSeed struct {
 		name, ident, cat, desc, pricing string
@@ -126,10 +165,18 @@ func Seed(d *gorm.DB, cfg *config.Config) error {
 		{"GPT-compatible Chat", "gpt-4o-mini", "Chat", "OpenAI-compatible chat model. Available only when OPENAI_API_KEY is configured.", `{"input_per_1k_idr":600,"output_per_1k_idr":1200,"per_request_idr":0}`, openAIProv.ID},
 	}
 	for _, m := range models_ {
-		_ = d.Where("model_identifier = ?", m.ident).FirstOrCreate(&models.AIModel{
-			ID: util.NewID(), ProviderID: m.prov, Name: m.name, ModelIdentifier: m.ident,
-			Category: m.cat, Description: m.desc, PricingConfiguration: m.pricing, Enabled: true,
-		}).Error
+		var existing models.AIModel
+		if err := d.Where("model_identifier = ?", m.ident).First(&existing).Error; err != nil {
+			if !errors.Is(err, gorm.ErrRecordNotFound) {
+				return err
+			}
+			if err := d.Create(&models.AIModel{
+				ID: util.NewID(), ProviderID: m.prov, Name: m.name, ModelIdentifier: m.ident,
+				Category: m.cat, Description: m.desc, PricingConfiguration: m.pricing, Enabled: true,
+			}).Error; err != nil {
+				return err
+			}
+		}
 	}
 
 	type prodSeed struct {
@@ -144,9 +191,17 @@ func Seed(d *gorm.DB, cfg *config.Config) error {
 		{"API Access Standard", "Nexora API key access with standard rate limits.", "api_access", 99000},
 	}
 	for _, p := range prods {
-		_ = d.Where("name = ?", p.name).FirstOrCreate(&models.MarketplaceProduct{
-			ID: util.NewID(), Name: p.name, Description: p.desc, ProductType: p.ptype, Price: p.price, Enabled: true,
-		}).Error
+		var existing models.MarketplaceProduct
+		if err := d.Where("name = ?", p.name).First(&existing).Error; err != nil {
+			if !errors.Is(err, gorm.ErrRecordNotFound) {
+				return err
+			}
+			if err := d.Create(&models.MarketplaceProduct{
+				ID: util.NewID(), Name: p.name, Description: p.desc, ProductType: p.ptype, Price: p.price, Enabled: true,
+			}).Error; err != nil {
+				return err
+			}
+		}
 	}
 	return nil
 }
