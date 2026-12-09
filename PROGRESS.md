@@ -33,3 +33,9 @@ Completion: Backend + frontend built, full journey verified locally with mock/si
 - Backend: workspace/nexora-cloud/backend, go.mod, openapi.yaml, migrations/0001_init.sql
 - Frontend: workspace/nexora-cloud/frontend/dist
 - Verification log: /tmp/nexora-verify/journey.log (server stopped after verification)
+
+## Push to GitHub - 2026-12-09 21:39 WIB
+- Pushed to https://github.com/Mordddd/Nexa, branch main, commit e8155ad9dff023cd7eb5b52663a66bc9f6d770f3
+- 84 files (hero.png omitted - binary, connector only pushes UTF-8 text; file is unused by the frontend)
+- Provider created a separate Initial commit df941af21 before the snapshot commit, as expected for empty-repo init
+- Verified via list_commits + get_file_contents README.md on remote

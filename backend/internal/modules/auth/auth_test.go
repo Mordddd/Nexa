@@ -3,17 +3,19 @@ package auth_test
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 
 	"github.com/gin-gonic/gin"
+	"github.com/glebarez/sqlite"
+	"github.com/google/uuid"
 	"github.com/nexora/backend/internal/cache"
 	"github.com/nexora/backend/internal/config"
 	"github.com/nexora/backend/internal/db"
 	backendhttp "github.com/nexora/backend/internal/http"
 	"github.com/nexora/backend/internal/runtime"
-	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )
 
@@ -29,7 +31,9 @@ func testRouter(t *testing.T) *gin.Engine {
 		OpenAIBaseURL:  "https://api.openai.com/v1",
 		CORSOrigins:    "*",
 	}
-	d, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
+	// Unique in-memory DB per test: modernc shared-cache memory DBs persist
+	// across connections in the same process, unlike mattn :memory:.
+	d, err := gorm.Open(sqlite.Open(fmt.Sprintf("file:%s?mode=memory&cache=shared", uuid.NewString())), &gorm.Config{})
 	if err != nil {
 		t.Fatal(err)
 	}

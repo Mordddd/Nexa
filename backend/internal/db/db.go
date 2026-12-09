@@ -7,11 +7,11 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/glebarez/sqlite"
 	"github.com/nexora/backend/internal/config"
 	"github.com/nexora/backend/internal/models"
 	"github.com/nexora/backend/internal/util"
 	"gorm.io/driver/postgres"
-	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 )
@@ -33,7 +33,11 @@ func Connect(cfg *config.Config) (*gorm.DB, error) {
 		path = "nexora-dev.db"
 	}
 	slog.Info("db: using SQLite fallback (LOCAL DEV ONLY, production is PostgreSQL)", "file", path)
-	return gorm.Open(sqlite.Open(path+"?_journal_mode=WAL&_busy_timeout=5000"), &gorm.Config{Logger: logger.Default.LogMode(logger.Silent)})
+	// glebarez/sqlite (modernc.org/sqlite, pure Go, no CGO) so the dev
+	// fallback also works on Windows without a C compiler, where the
+	// mattn/go-sqlite3 driver used by gorm.io/driver/sqlite fails with
+	// "Binary was compiled with 'CGO_ENABLED=0'".
+	return gorm.Open(sqlite.Open("file:"+path+"?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)"), &gorm.Config{Logger: logger.Default.LogMode(logger.Silent)})
 }
 
 func allModels() []interface{} {

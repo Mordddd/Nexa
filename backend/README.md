@@ -19,9 +19,11 @@ Default dev behaviour, all documented and explicit:
 - **Database:** SQLite fallback (`nexora-dev.db`) when `DATABASE_URL` is empty
   or `DATABASE_DRIVER=sqlite`. **SQLite is local-dev only; production is
   PostgreSQL** — set `DATABASE_URL=postgres://...` and
-  `DATABASE_DRIVER=postgres`. Migrations in `migrations/*.sql` (Postgres
-  dialect, idempotent) are applied on Postgres; GORM AutoMigrate guarantees
-  the schema on both drivers.
+  `DATABASE_DRIVER=postgres`. The SQLite driver is `glebarez/sqlite`
+  (modernc.org/sqlite, pure Go, no CGO), so `go run` works on Windows
+  without a C compiler. The old `gorm.io/driver/sqlite` (mattn/go-sqlite3)
+  failed on Windows with "Binary was compiled with 'CGO_ENABLED=0',
+  go-sqlite3 requires cgo to work" and was removed 9 Dec 2026.
 - **Redis:** in-memory fallback when `REDIS_URL` is empty (rate limiting,
   cache only — never financial records). Set `REDIS_URL` for real Redis.
 - **Payments:** `MockPaymentProvider` is the default when `SUMOPOD_API_KEY`
